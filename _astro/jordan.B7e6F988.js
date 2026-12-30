@@ -1,0 +1,8 @@
+import{I as e,d,dt as s,i,l,m,p}from"./webgl.Da8q8AeD.js";import{n,t}from"./meshopt_decoder.module.tX1orc4s.js";async function r(r){let{scene:u}=await new n().setMeshoptDecoder(t).loadAsync(`/models/air-jordan-1.glb`),c=new d(0xfffaf3,1.58);c.position.set(-4,7,5);let f=new d(0xdde8ff,1.78);f.position.set(1,4,-4);let o=new m(0xffffff,0xeee1dc,.38);r.add(c,f,o),u.rotation.y=-Math.PI/2-.24672;let a=new i().setFromObject(u,!0),h=4.51/a.getSize(new s).x;u.scale.setScalar(h),u.position.copy(a.getCenter(new s)).multiplyScalar(-h);let g={value:new l};u.traverse(d=>{if(!(d instanceof e))return;let s=d.material;s.metalness=0,s.roughness=.94,s.name===`MAT_Laces_R`?s.color.set(`#202022`):s.onBeforeCompile=e=>{e.uniforms.leatherTint=g,e.fragmentShader=`uniform vec3 leatherTint;
+`+e.fragmentShader.replace(`#include <map_fragment>`,`
+      #include <map_fragment>
+      vec3 albedo=diffuseColor.rgb;
+      float chroma=albedo.r-max(albedo.g,albedo.b);
+      float mask=smoothstep(.018,.11,chroma);
+      diffuseColor.rgb=mix(albedo*(1.-smoothstep(.38,.98,albedo.g)*.42),leatherTint*(albedo.r/.62),mask);
+    `)}});let _=new p;_.add(u);let v=_.clone(!0);v.scale.z=-1;let y=new p;return y.position.y=1.045,y.add(_,v),r.add(y),(e,d)=>{g.value.set(e),v.visible=!d,y.scale.setScalar(d?.96:.785),_.position.set(d?0:.31,d?0:-.22,d?0:1.06),v.position.set(-.46,.32,-1.05),v.rotation.y=.18}}export{r as makeJordan};

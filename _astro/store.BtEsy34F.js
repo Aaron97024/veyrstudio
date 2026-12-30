@@ -1,0 +1,1 @@
+function e(e,t){try{let n=JSON.parse(localStorage.getItem(e)||`[]`);return Array.isArray(n)?n.filter(t):[]}catch{return[]}}function t(e,t){try{t.length?localStorage.setItem(e,JSON.stringify(t)):localStorage.removeItem(e)}catch{return!1}return!0}export{t as n,e as t};

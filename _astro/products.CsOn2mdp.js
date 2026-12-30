@@ -1,0 +1,1 @@
+var e=[{name:`Nike Air Jordan 1`,tone:`Rouge / Noir`,paint:`#e02224`,price:135},{name:`Nike Air Jordan 1`,tone:`Cobalt / Noir`,paint:`#2158db`,price:135},{name:`Nike Air Jordan 1`,tone:`Vert sapin / Noir`,paint:`#00865f`,price:135}];function t(e,t,n=!1){return(e?e+`-`:``)+(n?`duo`:`jordan`)+t}var n=[36,37,38,39,40,41,42,43,44,45,46];export{e as n,n as r,t};
