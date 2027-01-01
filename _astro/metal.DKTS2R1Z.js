@@ -77,24 +77,20 @@ float band(float x,float b,float blur){
  return 1.-smoothstep(b,b+blur,abs(x));
 }
 float glow(float x,float b){return exp(-abs(x)*b);}
-vec3 lightBox(vec3 d){
- vec3 metal=vec3(.039,.042,.049);
- vec3 w=vec3(.96,.982,1.);
- vec3 silver=vec3(.64,.71,.83);
- vec3 lime=vec3(.58,.98,.12);
+// Reflets du studio sur l'émail : deux boîtes à lumière, une fenêtre et un filet.
+float studio(vec3 d){
  float sky=d.y+.25*d.x+.15*d.z;
- metal+=silver*.25*smoothstep(-.4,.74,sky);
- metal+=w*(.78*band(sky-.52,.075,.16)+.28*glow(sky-.62,7.));
- metal+=silver*.22*glow(sky-.1,6.);
- metal+=silver*.43*band(sky-.02,.008,.02);
- metal+=w*.86*band(sky+.665,.024,.042);
- metal+=w*.42*glow(sky+.64,7.);
- metal+=w*1.12*band(d.x-.45*d.z-.12,.04,.084)*smoothstep(-.6,.55,d.y);
- metal+=silver*.61*glow(d.x+.55*d.z+.41,8.)*smoothstep(.2,.8,d.z);
- metal+=w*.63*band(d.x+.36,.08,.2)*smoothstep(.4,.8,-d.z);
- metal+=lime*(.92*band(d.y+.28*d.z+.425,.035,.075)+.41*glow(d.y+.28*d.z+.43,9.))*smoothstep(-.32,.56,-d.x);
- metal+=lime*.76*band(d.y-.15*d.z-.22,.013,.024)*smoothstep(.0,.65,d.x);
- return metal;
+ float l=.95*band(sky-.56,.1,.07);
+ l+=.5*band(d.x-.45*d.z-.14,.05,.05)*smoothstep(-.5,.5,d.y);
+ l+=.42*band(d.x+.4,.06,.06)*smoothstep(.1,.7,d.y);
+ l+=.2*band(sky+.62,.03,.05);
+ l+=.12*glow(sky-.5,4.);
+ return l;
+}
+vec3 glaze(int p){
+ if(p==0)return vec3(.81,.97,.40);
+ if(p==1)return vec3(.27,.28,.30);
+ return vec3(.95,.945,.91);
 }
 void main(){
  vec3 n=normalize(normalV);
@@ -103,23 +99,24 @@ void main(){
  vec3 r=reflect(-e,n);
  float a=.22*sin(time)+fold*1.1;
  r.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*r.xz;
- float edge=pow(1.-clamp(dot(e,n),0.,1.),3.);
- vec3 col=lightBox(r);
  float facing=clamp(dot(e,n),0.,1.);
- float groove=piece==1?1.:.79+.21*cos(st.y*(piece==0?32.:22.));
- float occlusion=pow(cavity,1.5)*smoothstep(-1.3,.54,pos.z);
- col*=groove*(.21+1.12*occlusion);
- col+=vec3(.11,.145,.05)*smoothstep(.72,.93,1.-facing)*smoothstep(0.,.56,-pos.y);
- col+=edge*vec3(.37,.4,.42);
- col+=pow(edge,3.)*vec3(.36,.34,.29);
- // A travelling strip of reflected light, attached to the surface.
- float lamp=pow(max(0.,cos(st.x-time*1.45)),22.);
- col+=lamp*vec3(.29,.49,.035)*(.34+edge+.47*max(0.,r.y));
+ float edge=pow(1.-facing,3.);
+ vec3 base=glaze(piece);
+ vec3 deep=piece==2?vec3(.40,.41,.38):piece==1?vec3(.03,.032,.036):vec3(.27,.40,.07);
+ float light=clamp(dot(n,normalize(vec3(-.42,.74,.58)))*.58+.46,0.,1.);
+ float occlusion=pow(cavity,1.2)*smoothstep(-1.25,.5,pos.z);
+ float groove=piece==1?1.:.93+.07*cos(st.y*(piece==0?32.:22.));
+ vec3 col=mix(deep,base,smoothstep(.05,.82,light*(.45+.75*occlusion))*groove);
+ // Le vert citron du studio se reflète sous les pièces neutres.
+ col=mix(col,piece==0?vec3(.10,.16,.03):vec3(.70,.88,.30),(piece==0?.34:.5)*edge*smoothstep(.25,-.6,n.y));
+ col+=vec3(1.,.985,.95)*studio(r)*(.34+.66*edge)*(.35+.65*occlusion);
+ // Un reflet qui parcourt lentement la pièce.
+ float lamp=pow(max(0.,cos(st.x-time*1.45)),26.);
+ col+=lamp*.16*(.3+edge+.5*max(0.,r.y));
  if(fold>0.){
    float panel=fract(24.*st.x/6.2831853);
    if(panel<fold*.65)discard;
-   col=mix(col,vec3(.76,1.,.28),pow(fold,2.)*.86);
+   col=mix(col,base,pow(fold,2.)*.7);
  }
- col=pow(max(vec3(.001),col),vec3(1.045));
- outColor=vec4(col,1.);
+ outColor=vec4(clamp(col,0.,1.),1.);
 }`]]){let i=n.createShader(e);if(n.shaderSource(i,t),n.compileShader(i),!n.getShaderParameter(i,n.COMPILE_STATUS))throw Error(n.getShaderInfoLog(i)||`WebGL`);n.attachShader(r,i),n.deleteShader(i)}if(n.linkProgram(r),!n.getProgramParameter(r,n.LINK_STATUS))throw Error(n.getProgramInfoLog(r)||`WebGL`);n.useProgram(r);let i=innerWidth<740?162:228,a=innerWidth<740?160:228,o=new Float32Array((i+1)*(a+1)*2),s=new Uint16Array(i*a*6),c=0;for(let e=0;e<=i;e++)for(let t=0;t<=a;t++){let n=e*(a+1)+t;o[2*n]=Math.PI*2*e/i,o[2*n+1]=Math.PI*2*t/a,e<i&&t<a&&(s.set([n,n+1,n+a+1,n+1,n+a+2,n+a+1],c),c+=6)}let l=n.createBuffer(),u=n.createBuffer();n.bindBuffer(n.ARRAY_BUFFER,l),n.bufferData(n.ARRAY_BUFFER,o,n.STATIC_DRAW),n.enableVertexAttribArray(0),n.vertexAttribPointer(0,2,n.FLOAT,!1,0,0),n.bindBuffer(n.ELEMENT_ARRAY_BUFFER,u),n.bufferData(n.ELEMENT_ARRAY_BUFFER,s,n.STATIC_DRAW),n.enable(n.DEPTH_TEST),n.clearColor(0,0,0,0);let d=n.getUniformLocation(r,`fold`),f=n.getUniformLocation(r,`pose`),p=n.getUniformLocation(r,`piece`),m=n.getUniformLocation(r,`time`);return(t,r,i,a,o,c=0)=>{let l=Math.round(Math.min(innerWidth<741?780:1240,e.clientWidth*Math.min(devicePixelRatio,1.6)));l&&!n.isContextLost()&&(e.width!==l&&(e.width=l,e.height=l,n.viewport(0,0,l,l)),n.clear(n.COLOR_BUFFER_BIT|n.DEPTH_BUFFER_BIT),n.uniform1i(p,t),n.uniform1f(d,c),n.uniform1f(m,r),n.uniform3f(f,i,a,o),n.drawElements(n.TRIANGLES,s.length,n.UNSIGNED_SHORT,0))}}export{e as createMetal};
