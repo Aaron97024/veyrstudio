@@ -1,0 +1,1 @@
+var e=`https://veyr-studio-api.ouazanaaron.workers.dev`,t=[`Création d’un site`,`Refonte`,`E-commerce`,`Expérience interactive`,`Maintenance`,`Autre`],n=[`Moins de 500 €`,`500 à 1 000 €`,`1 000 à 2 000 €`,`2 000 à 5 000 €`,`Plus de 5 000 €`,`À définir`];export{n,t as r,e as t};

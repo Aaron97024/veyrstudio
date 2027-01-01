@@ -1,1 +1,0 @@
-var e=`https://veyr-studio-api.ouazanaaron.workers.dev`;export{e as t};
